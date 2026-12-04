@@ -45,9 +45,9 @@ export class UsersRepository {
       .query<UserType, { $title: string; $email: string; $password: string }>(
         `
         INSERT INTO users (title, email, password)
-         VALUES ($title, $email, $password) RETURN id, title, email
+         VALUES ($title, $email, $password) RETURNING id, title, email
       `,
       )
-      .get({ $title: title, $email: email, $password: password });
+      .get({ $title: title, $email: email.toLowerCase(), $password: password });
   }
 }
