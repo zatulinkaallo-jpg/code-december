@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite"
 import { isJSDocTypeExpressionOrJSDocTypeLiteral } from "typescript/unstable/ast"
-import type { ChatMessageType, ChatType } from "./chats.types";
+import { chatWithMembersRowSchema, type ChatMessageType, type ChatType } from "./chats.types";
+import { number } from "zod";
 
 export class ChatsRepository {
     constructor(private readonly database: Database) {}
@@ -31,6 +32,9 @@ export class ChatsRepository {
 
     public findAll(userId: number): ChatType[] {
         return this.database
+        .query<ChatWithMembersRowSchema, [number, number]> (
+            `${chatWithMembersQuery} WHERE ChatsRepository.firstMemberId = ? OR chats.secondMemberId = ?`
+        )
     }
 
     public finaAll(): ChatType[] {}

@@ -34,7 +34,7 @@ export const chatUpdateSchema = z.object({
 
 export type ChatType = z.infer<typeof chatSchema>;
 export type chatWithMemberType = z.infer<typeof chatWithMembersSchema >;
-export type chatWithMembersRowSchema = z.infer<typeof chatWithMembersRowSchema>;
+export type chatWithMembersRowType = z.infer<typeof chatWithMembersRowSchema>;
 export type ChatUpdateType = z.infer<typeof chatUpdateSchema>;
 export type ChatCreateType = z.infer<typeof chatCreateSchema>;
 
