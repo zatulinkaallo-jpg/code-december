@@ -1,4 +1,4 @@
-export const chatWithMmbersQuerty = `
+export const chatWithMembersQuery = `
     SELECT chats.*,
         firstMember.title AS firstMemberTitle,
         secondMember.title AS secondMemberTitle,
