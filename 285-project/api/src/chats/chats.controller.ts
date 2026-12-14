@@ -1,8 +1,9 @@
 import { Context, Hono, type TypedResponse } from "hono";
 import type { ChatsRepository  } from "./chats.repository";
 import type { UsersRepository } from "../modules/users/users.repository";
-import type { ApplicationEnvironment, ApplicationResult, IDParamType } from "../modules/application.types";
-import type { ChatCreateType, ChatMessageCreateType, ChatMessageType, ChatType, ChatUpdateType, ChatWithMembersType } from "./chats.types";
+import { type ApplicationEnvironment, type ApplicationResult, IDParamSchema, type IDParamType } from "../modules/application.types";
+import { chatCreateMessageSchema, chatCreateSchema, type ChatCreateType, type ChatMessageCreateType, type ChatMessageType, type ChatType, type ChatUpdateType, type ChatWithMembersType } from "./chats.types";
+import { ApplicationValidator } from "../modules/application.validator";
 
 export class ChatsController {
 constructor(
@@ -11,7 +12,41 @@ constructor(
 ) {}
 
 public routes(): Hono {
-    return new Hono();
+    return new Hono()
+        .get("/",this.findAll.bind(this))
+        .get(
+            "/",
+            ApplicationValidator.validate("param", IDParamSchema),
+            this.findOne.bind(this),
+        )
+        .post(
+            "/",
+            ApplicationValidator.validate("json", chatCreateSchema),
+            this.create.bind(this),
+        )
+
+        .patch(
+            "/: id",
+            ApplicationValidator.validate("param", IDParamSchema),
+            ApplicationValidator.validate("json", chatCreateSchema),
+            this.update.bind(this),
+        )
+        .delete(
+            "/: id",
+            ApplicationValidator.validate("param", IDParamSchema),
+            this.destroy.bind(this),
+        )
+
+        .get("/:id/messages",
+            ApplicationValidator.validate("param", IDParamSchema),
+            this.getMessages.bind(this),
+        )
+        .post(
+            "/:id/messages",
+            ApplicationValidator.validate("param", IDParamSchema),
+            ApplicationValidator.validate("json", chatCreateMessageSchema),
+            this.createMessage.bind(this),
+        )
     }
 
     public async findAll(
@@ -71,6 +106,22 @@ public routes(): Hono {
 
         }
         return c.json({success: true, data: chat});
+    }
+
+    public async destroy(
+        c: Context<ApplicationEnvironment, "/:id", {out: {param: IDParamType}}>,
+    ): Promise<TypedResponse<ApplicationResult<ChatType>>> {
+        const { id } = c.req.valid("param");
+
+        if(!this.chats.findById(id, c.get("user").id)) {
+            return c.json ({ success: false, error: "Чат не найден" }, 404);
+        }
+        const chat = this.chats.destroy(id);
+
+        if (!chat) {
+            return c.json({ success: false, error: "Ошибка обновления чата"}, 500);
+        }
+        return c.json({success: true, data: chat})
     }
 
     public async getMessages(
